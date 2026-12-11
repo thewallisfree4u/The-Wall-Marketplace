@@ -77,27 +77,28 @@ const titleEl=document.getElementById('title'),metaEl=document.getElementById('m
 function addCommerceItem(label,value){if(value===null||value===undefined||value==='')return;const item=document.createElement('div');item.className='commerce-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;item.append(name,val);commerceGrid.append(item);}
 function money(value,currency){if(value===null||value===undefined)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'EUR'}).format(Number(value));}catch(e){return Number(value).toFixed(2)+' '+(currency||'EUR');}}
 function showCommerce(post){
- // Fase de lanzamiento cultural: las obras se muestran como exposición, sin precio, pedidos ni pujas.
- commerceEl.hidden=true;purchaseControls.hidden=true;return;
- const type=post.publication_type||'SHOWCASE';if(type==='SHOWCASE')return;
+ const type=post.publication_type||'SHOWCASE';
+ commerceEl.hidden=true;purchaseControls.hidden=true;commerceAction.hidden=true;
+ if(type==='SHOWCASE')return;
  commerceEl.hidden=false;commerceGrid.replaceChildren();
  addCommerceItem('Formato',post.product_format==='DIGITAL'?'Obra digital':'Obra física');
  if(type==='FIXED_PRICE'){
-  document.getElementById('commerceTitle').textContent='Información de venta';
+  document.getElementById('commerceTitle').textContent='Disponible · compra por conversación';
   addCommerceItem('Precio',money(post.price,post.currency));
-  addCommerceItem('Stock publicado',post.stock_quantity===null?'No especificado':String(post.stock_quantity));
-  commerceNote.textContent='Puedes crear un pedido con una reserva temporal de 15 minutos. Todavía no se realiza ningún cobro.';
-  commerceAction.textContent='Pedido sin pago inmediato';
+  addCommerceItem('Disponibilidad',post.stock_quantity===null?'Consultar con el creador':String(post.stock_quantity)+' unidades');
+  commerceNote.textContent='Al pulsar COMPRAR abrirás una conversación privada con el creador para acordar los detalles. THE WALL no procesa pagos en esta fase.';
   purchaseControls.hidden=false;
+  purchaseQuantity.hidden=true;
+  purchaseControls.querySelector('label').hidden=true;
+  createOrderBtn.textContent='COMPRAR · HABLAR CON EL CREADOR ↗';
+  orderFeedback.textContent='No se realizará ningún cobro desde la web.';
  }else if(type==='AUCTION'){
   document.getElementById('commerceTitle').textContent='Información de subasta';
   addCommerceItem('Precio inicial',money(post.auction_start_price,post.currency));
   addCommerceItem('Incremento mínimo',money(post.auction_min_increment,post.currency));
   addCommerceItem('Inicio',post.auction_starts_at?new Date(post.auction_starts_at).toLocaleString():null);
   addCommerceItem('Fin',post.auction_ends_at?new Date(post.auction_ends_at).toLocaleString():null);
-  addCommerceItem('Máximo por ganador',post.auction_max_units_per_winner===null?'No especificado':String(post.auction_max_units_per_winner));
-  commerceNote.textContent='Las pujas y la adjudicación de unidades se habilitarán cuando terminemos el sistema de subastas y sus controles de seguridad.';
-  commerceAction.textContent='Pujas próximamente';
+  commerceNote.textContent='Las pujas permanecen desactivadas durante esta fase de lanzamiento.';
  }
 }
 async function loadMedia(path){const {data,error}=await client.storage.from('wall media').download(path);if(error)throw error;return URL.createObjectURL(data);}
@@ -133,8 +134,22 @@ async function load(){
   statusEl.textContent='No se pudo completar la carga de esta publicación. Comprueba tu conexión y recarga la página.';
  }
 }
-createOrderBtn?.addEventListener('click',()=>{
- orderFeedback.textContent='Las compras están desactivadas durante la apertura cultural de THE WALL.';
+createOrderBtn?.addEventListener('click',async()=>{
+ if(!loadedPost?.creator_id){orderFeedback.textContent='No se ha podido identificar al creador de esta obra.';return;}
+ createOrderBtn.disabled=true;
+ try{
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError)throw userError;
+  if(!user){location.href='login.html?returnTo='+encodeURIComponent(location.pathname+location.search);return;}
+  if(user.id===loadedPost.creator_id){orderFeedback.textContent='Esta es tu propia obra.';return;}
+  const {data:conversationId,error}=await client.rpc('create_creator_conversation',{p_other_creator_id:loadedPost.creator_id});
+  if(error)throw error;
+  if(!conversationId)throw new Error('No se recibió el identificador de la conversación.');
+  location.href='chat.html?conversation='+encodeURIComponent(conversationId);
+ }catch(error){
+  console.error('No se pudo abrir la conversación con el creador:',error);
+  orderFeedback.textContent='No se pudo abrir el chat. Comprueba que has iniciado sesión e inténtalo de nuevo.';
+ }finally{createOrderBtn.disabled=false;}
 });
 load();
 </script>
