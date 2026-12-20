@@ -3,7 +3,7 @@
 **Creative people, everywhere.**  
 Marketplace creativo internacional para descubrir, compartir y comercializar obras y talento independiente.
 
-Web publicada: https://mikustreet1313.github.io/The-Wall-Marketplace/
+Web publicada: https://thewallisfree4u.github.io/The-Wall-Marketplace/
 
 ## Estado del proyecto
 
