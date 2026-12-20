@@ -49,7 +49,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="purchase-controls" id="purchaseControls" hidden>
 <label for="purchaseQuantity">Unidades que quieres reservar</label>
 <input id="purchaseQuantity" type="number" min="1" step="1" value="1" inputmode="numeric">
-<button type="button" id="createOrderBtn">Crear pedido y reservar 15 minutos ↗</button>
+<button type="button" id="createOrderBtn">CONTACTAR PARA COMPRAR ↗</button>
 <p class="order-feedback" id="orderFeedback" role="status" aria-live="polite">La reserva no supone ningún cobro. El pago todavía no está activado.</p>
 </div>
 </section>
@@ -84,8 +84,8 @@ function showCommerce(post){
   document.getElementById('commerceTitle').textContent='Información de venta';
   addCommerceItem('Precio',money(post.price,post.currency));
   addCommerceItem('Stock publicado',post.stock_quantity===null?'No especificado':String(post.stock_quantity));
-  commerceNote.textContent='Puedes crear un pedido con una reserva temporal de 15 minutos. Todavía no se realiza ningún cobro.';
-  commerceAction.textContent='Pedido sin pago inmediato';
+  commerceNote.textContent='Conservamos el precio publicado. Para continuar, contacta directamente con el creador. El pago todavía no está activado.';
+  commerceAction.textContent='Compra mediante chat';
   purchaseControls.hidden=false;
  }else if(type==='AUCTION'){
   document.getElementById('commerceTitle').textContent='Información de subasta';
@@ -135,7 +135,7 @@ createOrderBtn.addEventListener('click',async()=>{
  if(!loadedPost||loadedPost.publication_type!=='FIXED_PRICE')return;
  const quantity=Number(purchaseQuantity.value);
  if(!Number.isSafeInteger(quantity)||quantity<1){orderFeedback.textContent='Indica una cantidad válida, de al menos una unidad.';return;}
- createOrderBtn.disabled=true;createOrderBtn.textContent='Comprobando…';orderFeedback.textContent='';
+ createOrderBtn.disabled=true;createOrderBtn.textContent='ABRIENDO CHAT…';orderFeedback.textContent='';
  try{
   const {data:{user},error:userError}=await client.auth.getUser();
   if(userError)throw userError;
@@ -145,14 +145,16 @@ createOrderBtn.addEventListener('click',async()=>{
    return;
   }
   if(user.id===loadedPost.creator_id)throw new Error('No puedes comprar tu propia publicación.');
-  const {data:orderId,error}=await client.rpc('create_fixed_price_order',{p_post_id:loadedPost.id,p_quantity:quantity});
+  const {data:conversationId,error}=await client.rpc('create_creator_conversation',{p_other_creator_id:loadedPost.creator_id});
   if(error)throw error;
-  orderFeedback.textContent='Pedido creado correctamente. Tienes una reserva temporal de 15 minutos. No se ha realizado ningún cobro.';
-  createOrderBtn.textContent='Pedido creado ✓';
-  const link=document.createElement('a');link.href='orders.html';link.textContent='VER MIS PEDIDOS ↗';orderFeedback.append(document.createElement('br'),link);
+  const price=money(loadedPost.price,loadedPost.currency);
+  const body='Hola, me interesa comprar la obra "'+(loadedPost.title||'')+'". Precio publicado: '+price+'. Cantidad que quiero consultar: '+quantity+'. ¿Podemos hablar de disponibilidad y entrega?';
+  const {error:messageError}=await client.from('creator_messages').insert({conversation_id:conversationId,sender_id:user.id,body});
+  if(messageError)throw messageError;
+  location.href='chat.html?conversation='+encodeURIComponent(conversationId);
  }catch(error){
   orderFeedback.textContent=error.message||'No se pudo crear el pedido. Inténtalo de nuevo.';
-  createOrderBtn.disabled=false;createOrderBtn.textContent='Crear pedido y reservar 15 minutos ↗';
+  createOrderBtn.disabled=false;createOrderBtn.textContent='CONTACTAR PARA COMPRAR ↗';
  }
 });
 load();
