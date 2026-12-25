@@ -239,12 +239,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
     <div class="my-wall-card">
       <h3>MY MESSAGES</h3>
-      <p>Your conversations.</p>
+      <p>Your conversations with creators and the THE WALL team.</p>
+      <a class="my-wall-action" href="chat.html">OPEN MY MESSAGES ↗</a>
     </div>
 
     <div class="my-wall-card">
       <h3>SETTINGS</h3>
       <p>Manage your account.</p>
+      <a class="my-wall-action" href="settings.html">OPEN SETTINGS ↗</a>
       <button type="button" id="openSettingsBtn">OPEN SETTINGS ↗</button>
     </div>
   </div>
@@ -364,6 +366,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
     font-size: 48px;
   }
 }
+
+.my-wall-action{display:inline-block;margin-top:12px;padding:12px 0;border:0;border-bottom:1px solid #111;background:transparent;color:inherit;text-decoration:none;font:800 11px Manrope,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;transition:color .2s,border-color .2s}
+.my-wall-action:hover{color:var(--orange,#ff5a1f);border-color:var(--orange,#ff5a1f)}
 </style>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
