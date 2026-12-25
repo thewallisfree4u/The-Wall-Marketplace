@@ -379,7 +379,11 @@ function showRoleChooser(){
   $('#savedMessage').classList.add('hidden');
   $$('.role').forEach(b=>b.classList.remove('selected'));
 }
-const returnToFromJoin=new URLSearchParams(window.location.search).get('returnTo');\nconst joinReturnQuery=returnToFromJoin?'?returnTo='+encodeURIComponent(returnToFromJoin):'';\nconst joinLoginLink=document.querySelector('#independentLogin a');\nif(joinLoginLink&&returnToFromJoin)joinLoginLink.href='login.html?returnTo='+encodeURIComponent(returnToFromJoin);\n$('.role').forEach(btn=>btn.addEventListener('click',()=>{
+const returnToFromJoin=new URLSearchParams(window.location.search).get('returnTo');
+const joinReturnQuery=returnToFromJoin?'?returnTo='+encodeURIComponent(returnToFromJoin):'';
+const joinLoginLink=document.querySelector('#independentLogin a');
+if(joinLoginLink&&returnToFromJoin)joinLoginLink.href='login.html?returnTo='+encodeURIComponent(returnToFromJoin);
+$('.role').forEach(btn=>btn.addEventListener('click',()=>{
   if(btn.dataset.role==='creator'){
     window.location.href='creator.html'+joinReturnQuery;
     return;
